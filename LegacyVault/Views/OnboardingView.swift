@@ -23,14 +23,26 @@ struct OnboardingView: View {
                         .shadow(color: .black.opacity(0.08), radius: 16, x: 0, y: 8)
 
                     VStack(spacing: 10) {
-                        Text("Tout reste sur votre iPhone")
+                        Text("Preparez un coffre local pour vos informations essentielles")
                             .font(.largeTitle.bold())
                             .multilineTextAlignment(.center)
 
-                        Text("Vos donnees sensibles sont chiffrees et ne quittent jamais cet appareil.")
+                        Text("Legacy Vault conserve localement les consignes, contacts et informations importantes que vous voulez garder sous la main ou transmettre en cas d'urgence.")
                             .font(.body)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
+                    }
+
+                    LegacyCard {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("A quoi sert l'app ?")
+                                .font(.headline)
+
+                            Text("L'app vous aide a reunir des informations utiles pour vous ou un proche: notes critiques, details pratiques, elements administratifs et contenus a partager seulement quand vous le decidez.")
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
                     LegacyCard {

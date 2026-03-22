@@ -4,8 +4,8 @@
 
 - Source de verite: `AGENTS.md`, `README.md`, `docs/DESIGN.md`, `docs/ui/*`
 - Contraintes non negotiables: offline-first, zero backend, stockage local chiffre, biometrie, aucun secret dans le PDF ni dans le pack d'urgence, aucune dependance externe
-- Etat actuel: documentation lue, socle Swift reconstruit, depot Git initialise, branche `dev` active, build et tests unitaires passes sur simulateur
-- Reste a confirmer: lancement interactif dans Xcode, verification manuelle des ecrans, finition UX du MVP
+- Etat actuel: documentation lue, socle Swift reconstruit, splash ajoutee, onboarding clarifie, depot Git initialise, branche `dev` active, build et tests unitaires passes sur simulateur
+- Reste a confirmer: lancement interactif dans Xcode, verification manuelle des ecrans, authentification sur simulateur, finition UX du MVP
 
 ## Legende
 
@@ -59,6 +59,8 @@
 
 ## Phase 5 - Navigation / ecrans (`Termine`)
 
+- [x] Ajouter une splash page d'ouverture avant le flux principal
+- [x] Ajouter une description explicite de l'utilite de l'app sur la premiere page
 - [x] Implementer `OnboardingView` selon `docs/ui/onboarding_privacy_first/spec.md`
 - [x] Implementer `LockScreenView` selon `docs/ui/secure_lock_screen/spec.md`
 - [x] Implementer `HomeView` selon `docs/ui/home_dashboard/spec.md`
@@ -87,6 +89,7 @@
 - [ ] Verifier la creation initiale du coffre
 - [ ] Verifier le deverrouillage reussi et refuse
 - [ ] Verifier le comportement biometrie indisponible
+- [ ] Verifier le deblocage sur simulateur iPhone 16e 26.1 avec Face ID enrole ou code configure
 - [ ] Verifier le verrouillage au passage en background
 - [ ] Verifier l'auto-lock apres inactivite
 - [ ] Verifier la persistance apres fermeture complete et relance

@@ -74,6 +74,14 @@ struct LockScreenView: View {
                     .tracking(1.2)
                     .padding(.top, 14)
 
+                if !authViewModel.biometricsAvailable {
+                    SecurityNoticeView(
+                        title: "Test sur simulateur",
+                        message: "Pour valider l'authentification, configure le code du simulateur ou active Face ID dans Features > Face ID > Enrolled. Sur iPhone reel, utilise Face ID ou le code de l'appareil."
+                    )
+                    .padding(.top, 8)
+                }
+
                 Spacer()
             }
             .padding(24)
