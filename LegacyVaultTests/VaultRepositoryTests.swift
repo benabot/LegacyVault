@@ -15,6 +15,7 @@ final class VaultRepositoryTests: XCTestCase {
 
         try repository.createVault(name: "Legacy Vault", biometricsEnabled: true)
         XCTAssertTrue(repository.vaultExists())
+        XCTAssertFalse(repository.vault.settings.shareSensitiveEntries)
 
         let sensitive = VaultEntry(category: .identity, title: "Passeport", content: "1234", isSensitive: true)
         let safe = VaultEntry(category: .banking, title: "Compte courant", content: "IBAN", isSensitive: false)
@@ -38,5 +39,18 @@ final class VaultRepositoryTests: XCTestCase {
         try reloadedRepository.loadVault()
         XCTAssertEqual(reloadedRepository.entries.count, 1)
         XCTAssertEqual(reloadedRepository.entries.first?.title, "Compte principal")
+    }
+
+    @MainActor
+    func testCreateVaultCanEnableSensitiveSharing() throws {
+        let baseDirectory = try makeTempDirectory()
+        let key = SymmetricKey(size: .bits256)
+        let cryptoService = CryptoService(keyProvider: FixedMasterKeyProvider(key: key))
+        let store = EncryptedVaultStore(baseDirectoryURL: baseDirectory, cryptoService: cryptoService)
+        let repository = VaultRepository(store: store)
+
+        try repository.createVault(name: "Legacy Vault", biometricsEnabled: false, shareSensitiveEntries: true)
+
+        XCTAssertTrue(repository.vault.settings.shareSensitiveEntries)
     }
 }

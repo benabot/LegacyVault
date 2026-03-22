@@ -5,12 +5,14 @@ struct EntryDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let originalEntry: VaultEntry?
+    private let showsDismissButton: Bool
     @State private var draft: VaultEntry
     @State private var isContentRevealed = false
     @State private var showDeleteConfirmation = false
 
-    init(entry: VaultEntry?) {
+    init(entry: VaultEntry?, showsDismissButton: Bool = false) {
         self.originalEntry = entry
+        self.showsDismissButton = showsDismissButton
         _draft = State(initialValue: entry ?? VaultEntry(category: .identity, title: "", content: "", isSensitive: true))
     }
 
@@ -97,6 +99,13 @@ struct EntryDetailView: View {
         .background(LegacyBackgroundView())
         .navigationTitle(draft.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if showsDismissButton {
+                ToolbarItem(placement: .topBarLeading) {
+                    LegacyDismissButton()
+                }
+            }
+        }
         .confirmationDialog(
             "Supprimer cette entree ?",
             isPresented: $showDeleteConfirmation,

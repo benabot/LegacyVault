@@ -1,10 +1,11 @@
 # Onboarding Privacy First — spec
 
 ## Objective
-Introduce the app, establish a privacy-first posture, and frame the product as a local, secure personal vault before the user reaches lock/auth flows.
+Introduce the app, establish a privacy-first posture, and frame the product as a local, secure testamentary vault before the user reaches lock/auth flows.
 
 ## Primary user intent
 - Understand what LegacyVault does
+- Understand that LegacyVault is a testamentary / legacy-transfer tool
 - Understand the privacy value proposition
 - Decide to continue into the secure setup flow
 
@@ -16,14 +17,17 @@ Introduce the app, establish a privacy-first posture, and frame the product as a
 
 ## Main content blocks
 1. Product introduction
-2. Privacy / security reassurance
-3. Short feature framing
-4. Primary CTA to continue
-5. Optional secondary action to learn more
+2. Testamentary use-case framing
+3. Privacy / security reassurance
+4. Short feature framing
+5. Primary CTA to continue
+6. Optional secondary action to learn more
 
 ## Actions
 - Primary: continue to setup / unlock path
 - Secondary: open a short explanation of how data is protected
+- Secondary option may also explain which data can be shared in exports
+- Secondary sheets opened from onboarding should expose a clear close action
 
 ## States
 - Default onboarding state

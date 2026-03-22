@@ -80,7 +80,7 @@ struct EntryListView: View {
         }
         .sheet(isPresented: $isPresentingNewEntry) {
             NavigationStack {
-                EntryDetailView(entry: nil)
+                EntryDetailView(entry: nil, showsDismissButton: true)
             }
         }
     }

@@ -29,12 +29,12 @@ struct EmergencyPackService {
         self.decoder = decoder
     }
 
-    func exportPack(vault: Vault) throws -> URL {
+    func exportPack(vault: Vault, includeSensitiveEntries: Bool = false) throws -> URL {
         let code = Self.makeCode()
         let pack = EmergencyPack(
             sourceVaultName: vault.metadata.vaultName,
             code: code,
-            entries: vault.entries.filter { !$0.isSensitive }
+            entries: includeSensitiveEntries ? vault.entries : vault.entries.filter { !$0.isSensitive }
         )
 
         let data: Data

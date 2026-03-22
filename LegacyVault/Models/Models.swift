@@ -64,13 +64,36 @@ struct VaultEntry: Identifiable, Codable, Hashable {
 struct VaultSettings: Codable, Hashable {
     var biometricsEnabled: Bool
     var autoLockSeconds: Int
+    var shareSensitiveEntries: Bool
 
     init(
         biometricsEnabled: Bool = true,
-        autoLockSeconds: Int = 60
+        autoLockSeconds: Int = 60,
+        shareSensitiveEntries: Bool = false
     ) {
         self.biometricsEnabled = biometricsEnabled
         self.autoLockSeconds = autoLockSeconds
+        self.shareSensitiveEntries = shareSensitiveEntries
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case biometricsEnabled
+        case autoLockSeconds
+        case shareSensitiveEntries
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        biometricsEnabled = try container.decodeIfPresent(Bool.self, forKey: .biometricsEnabled) ?? true
+        autoLockSeconds = try container.decodeIfPresent(Int.self, forKey: .autoLockSeconds) ?? 60
+        shareSensitiveEntries = try container.decodeIfPresent(Bool.self, forKey: .shareSensitiveEntries) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(biometricsEnabled, forKey: .biometricsEnabled)
+        try container.encode(autoLockSeconds, forKey: .autoLockSeconds)
+        try container.encode(shareSensitiveEntries, forKey: .shareSensitiveEntries)
     }
 
     var autoLockLabel: String {

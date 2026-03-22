@@ -13,8 +13,8 @@ enum PDFExportServiceError: Error, LocalizedError {
 }
 
 struct PDFExportService {
-    func exportPlanPDF(vaultName: String, entries: [VaultEntry]) throws -> URL {
-        let safeEntries = entries.filter { !$0.isSensitive }
+    func exportPlanPDF(vaultName: String, entries: [VaultEntry], includeSensitiveEntries: Bool = false) throws -> URL {
+        let shareableEntries = includeSensitiveEntries ? entries : entries.filter { !$0.isSensitive }
 
         let tempURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("LegacyVault-Plan.pdf")
@@ -55,15 +55,23 @@ struct PDFExportService {
             y += 18
             draw("Généré le \(formattedDate(Date()))", font: .systemFont(ofSize: 12), at: CGPoint(x: 40, y: y))
             y += 28
-            draw("Résumé non sensible uniquement.", font: .systemFont(ofSize: 12), at: CGPoint(x: 40, y: y))
+            draw(
+                includeSensitiveEntries ? "Résumé complet incluant les données sensibles." : "Résumé non sensible uniquement.",
+                font: .systemFont(ofSize: 12),
+                at: CGPoint(x: 40, y: y)
+            )
             y += 24
 
-            if safeEntries.isEmpty {
-                draw("Aucune entree non sensible a exporter.", font: .systemFont(ofSize: 14), at: CGPoint(x: 40, y: y))
+            if shareableEntries.isEmpty {
+                draw(
+                    includeSensitiveEntries ? "Aucune entree a exporter." : "Aucune entree non sensible a exporter.",
+                    font: .systemFont(ofSize: 14),
+                    at: CGPoint(x: 40, y: y)
+                )
                 return
             }
 
-            for entry in safeEntries {
+            for entry in shareableEntries {
                 newPageIfNeeded(128)
                 draw(entry.category.rawValue, font: .boldSystemFont(ofSize: 16), at: CGPoint(x: 40, y: y))
                 y += 20

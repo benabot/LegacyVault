@@ -102,9 +102,11 @@ docs/
 Toute la conception part de la confidentialité :
 
 - les données sensibles sont masquées par défaut ;
-- aucun secret n’apparaît dans les listes, exports ou aperçus ;
+- aucun secret n’apparaît dans les listes, exports ou aperçus par défaut ;
 - les actions de révélation sont explicites ;
 - l’utilisateur comprend toujours ce qui reste local et ce qui peut être partagé.
+- les exports partent d’un périmètre non sensible par défaut ;
+- l’inclusion de données sensibles dans un export doit toujours être visible et opt-in ;
 
 ### Clarté
 
@@ -176,8 +178,8 @@ Le projet suit les conventions Apple :
 ## 7. Règles UX pour les données sensibles
 
 - aucune donnée sensible en clair dans `EntryListView` ;
-- aucune donnée sensible dans le PDF ;
-- aucune donnée sensible dans l’Emergency Pack ;
+- aucune donnée sensible dans le PDF sans opt-in explicite ;
+- aucune donnée sensible dans l’Emergency Pack sans opt-in explicite ;
 - par défaut, `EntryDetailView` masque le contenu sensible ;
 - une action explicite est requise pour révéler une donnée sensible ;
 - l’app doit protéger le snapshot affiché dans l’App Switcher ;
@@ -194,8 +196,8 @@ Le projet suit les conventions Apple :
 5. home
 6. liste des entrées
 7. détail / édition d’entrée
-8. export PDF
-9. gestion du pack d’urgence
+8. export PDF avec choix du périmètre
+9. gestion du pack d’urgence avec choix du périmètre
 
 ### Conventions
 
@@ -203,6 +205,8 @@ Le projet suit les conventions Apple :
 - `sheet` pour ajout, export et actions ponctuelles ;
 - mode urgence clairement distinct en lecture seule ;
 - retour simple et visible depuis les modes secondaires.
+- les écrans ouverts en feuille doivent exposer une action explicite de fermeture ;
+- les écrans d’export doivent rendre explicite le périmètre sélectionné avant génération.
 
 ## 9. États attendus
 
@@ -257,9 +261,9 @@ Le ton attendu est :
 | `docs/ui/home_dashboard/` | `HomeView` | Synthèse du coffre, CTA principaux |
 | `docs/ui/entries_list_secure_view/` | `EntryListView` | Liste filtrable, secrets masqués |
 | `docs/ui/entry_detail_privacy_toggle/` | `EntryDetailView` | Lecture et édition avec masquage |
-| `docs/ui/secure_pdf_export/` | `PDFExportView` ou sheet | Export restreint aux données non sensibles |
+| `docs/ui/secure_pdf_export/` | `PDFExportView` ou sheet | Export restreint aux données non sensibles par défaut, avec opt-in explicite |
 | `docs/ui/emergency_mode_view/` | `EmergencyView` | Lecture seule, mode urgence |
-| `docs/ui/emergency_pack_manager/` | `EmergencyPackView` | Import, export, partage |
+| `docs/ui/emergency_pack_manager/` | `EmergencyPackView` | Import, export, partage, choix du périmètre |
 | `docs/ui/settings_security/` | `SettingsSecurityView` | Réglages sécurité et verrouillage |
 | `docs/ui/heritage_system/` | vue à préciser | Dossier conceptuel transverse, à recadrer si nécessaire |
 

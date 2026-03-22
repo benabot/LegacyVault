@@ -20,8 +20,8 @@ Le parcours MVP suit cet ordre :
 4. ecran d'accueil ;
 5. liste des entrees ;
 6. detail / edition d'une entree ;
-7. export PDF ;
-8. gestion du pack d'urgence ;
+7. export PDF avec choix du perimetre ;
+8. gestion du pack d'urgence avec choix du perimetre ;
 9. reglages de securite.
 
 ## Structure d'ecran
@@ -30,6 +30,7 @@ Le parcours MVP suit cet ordre :
 - les actions secondaires doivent utiliser des `sheet` quand elles ne representent pas un changement de contexte durable ;
 - les sous-ecrans sensibles doivent rester clairement isoles du reste du flux ;
 - le mode urgence doit etre lisible comme un espace distinct et non comme une simple variante de la liste.
+- les ecrans d'export doivent exposer clairement si le perimetre inclut les donnees sensibles.
 
 ## Regles de verrouillage
 
@@ -45,8 +46,8 @@ Le parcours MVP suit cet ordre :
 - `MainTabView` pour le coffre deverrouille ;
 - `HomeView` pour la synthese ;
 - `EntryListView` et `EntryDetailView` pour la gestion des contenus ;
-- `PDFExportView` pour l'export ;
-- `EmergencyPackView` et `EmergencyView` pour le flux urgence ;
+- `PDFExportView` pour l'export, avec selection du perimetre ;
+- `EmergencyPackView` et `EmergencyView` pour le flux urgence, avec selection du perimetre ;
 - `SettingsSecurityView` pour les choix de securite.
 
 ## Sheets attendues
@@ -56,6 +57,7 @@ Le parcours MVP suit cet ordre :
 - export PDF ;
 - generation ou import de pack ;
 - informations de securite ou d'erreur.
+- selection du perimetre de donnees a exporter.
 
 ## Priorite UX
 

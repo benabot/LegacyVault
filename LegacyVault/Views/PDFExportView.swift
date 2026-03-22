@@ -4,6 +4,16 @@ struct PDFExportView: View {
     @EnvironmentObject private var vaultViewModel: VaultViewModel
     @State private var shareItem: ShareableFile?
     @State private var exportError: String?
+    @State private var includeSensitiveEntries = false
+    let showsDismissButton: Bool
+
+    init(showsDismissButton: Bool = false) {
+        self.showsDismissButton = showsDismissButton
+    }
+
+    private var exportEntries: [VaultEntry] {
+        vaultViewModel.shareableEntries(includeSensitiveEntries: includeSensitiveEntries)
+    }
 
     var body: some View {
         ScrollView {
@@ -14,7 +24,21 @@ struct PDFExportView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Exporter le plan d'action")
                             .font(.title2.bold())
-                        Text("Preparez un document recapitulatif pour vos beneficiaires, sans jamais exposer les donnees sensibles.")
+                        Text("Preparez un document recapitulatif pour vos beneficiaires. Vous choisissez ici si le PDF inclut aussi les donnees sensibles.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                LegacyCard {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Choix du contenu")
+                            .font(.headline)
+
+                        Toggle("Inclure les donnees sensibles dans ce PDF", isOn: $includeSensitiveEntries)
+                            .font(.body.weight(.medium))
+
+                        Text("Le reglage global est \(vaultViewModel.shareSensitiveEntriesEnabled ? "activé" : "désactivé") par défaut, mais vous pouvez le changer pour cet export uniquement.")
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -24,12 +48,12 @@ struct PDFExportView: View {
                         Text("Ce PDF contiendra")
                             .font(.headline)
 
-                        if vaultViewModel.nonSensitiveEntries.isEmpty {
-                            Text("Aucune entree non sensible disponible.")
+                        if exportEntries.isEmpty {
+                            Text(includeSensitiveEntries ? "Aucune entree disponible." : "Aucune entree non sensible disponible.")
                                 .foregroundStyle(.secondary)
                         } else {
                             VStack(alignment: .leading, spacing: 10) {
-                                ForEach(vaultViewModel.nonSensitiveEntries) { entry in
+                                ForEach(exportEntries) { entry in
                                     HStack {
                                         Image(systemName: entry.category.symbolName)
                                             .foregroundStyle(.indigo)
@@ -49,8 +73,8 @@ struct PDFExportView: View {
                 }
 
                 SecurityNoticeView(
-                    title: "Engagement de confidentialite",
-                    message: "Ce PDF ne contiendra aucune donnee sensible et peut etre partage en toute conscience."
+                    title: includeSensitiveEntries ? "Partage controle" : "Engagement de confidentialite",
+                    message: includeSensitiveEntries ? "Ce PDF inclut des donnees sensibles. Verifiez votre destinataire avant de le partager." : "Ce PDF ne contiendra aucune donnee sensible et peut etre partage en toute conscience."
                 )
 
                 if let exportError {
@@ -68,20 +92,31 @@ struct PDFExportView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.indigo)
-                .disabled(vaultViewModel.nonSensitiveEntries.isEmpty)
+                .disabled(exportEntries.isEmpty)
             }
             .padding(24)
         }
         .background(LegacyBackgroundView())
         .navigationTitle("Exportation")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if showsDismissButton {
+                ToolbarItem(placement: .topBarLeading) {
+                    LegacyDismissButton()
+                }
+            }
+        }
         .sheet(item: $shareItem) { item in
             ShareSheet(items: [item.url])
+        }
+        .onAppear {
+            includeSensitiveEntries = vaultViewModel.shareSensitiveEntriesEnabled
         }
     }
 
     private func generatePDF() {
         exportError = nil
-        guard let url = vaultViewModel.exportPDF() else {
+        guard let url = vaultViewModel.exportPDF(includeSensitiveEntries: includeSensitiveEntries) else {
             exportError = vaultViewModel.errorMessage
             return
         }

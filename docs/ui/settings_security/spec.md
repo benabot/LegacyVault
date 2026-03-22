@@ -23,6 +23,7 @@ Expose the app's security and privacy controls in a clear, maintainable settings
 - Toggle security preferences
 - Open deeper setting detail if necessary
 - Save/apply changes where applicable
+- Define the default export scope for sensitive data
 
 ## States
 - Current settings loaded
@@ -33,6 +34,7 @@ Expose the app's security and privacy controls in a clear, maintainable settings
 - Security-reducing options must be clearly worded
 - Default state should favor safety
 - Avoid ambiguous toggle labels
+- Export-sharing options must be opt-in and explained as defaults only, not as hidden behavior
 
 ## Navigation
 - Reached from dashboard / app settings area

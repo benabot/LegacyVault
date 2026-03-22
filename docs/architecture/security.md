@@ -9,6 +9,8 @@ Ce document fixe les regles de securite et de protection des donnees du MVP.
 - aucune donnee sensible ne doit etre stockee en clair ;
 - aucun secret ne doit apparaitre dans les logs, apercus ou exports non concernes ;
 - les choix de securite doivent etre explicites et conservateurs.
+- les exports partent d'un perimetre non sensible par defaut ;
+- l'inclusion de donnees sensibles dans un export doit etre un opt-in explicite et visible ;
 
 ## Stockage
 
@@ -41,8 +43,8 @@ Regles :
 - les contenus sensibles sont masques par defaut ;
 - la liste ne doit pas afficher de secrets en clair ;
 - le detail ne doit reveler un contenu sensible qu'apres action explicite ;
-- le PDF ne contient que des entrees non sensibles ;
-- le pack d'urgence ne contient que des entrees non sensibles ;
+- le PDF ne contient que des entrees non sensibles sauf si l'utilisateur a explicitement choisi d'inclure les donnees sensibles ;
+- le pack d'urgence ne contient que des entrees non sensibles sauf si l'utilisateur a explicitement choisi d'inclure les donnees sensibles ;
 - la vue urgence doit etre en lecture seule.
 
 ## Prevention des fuites

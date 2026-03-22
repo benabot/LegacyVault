@@ -1,10 +1,10 @@
 # Legacy Vault
 
-Application iOS SwiftUI de coffre d’héritage numérique local, chiffré, sans backend, conçue pour conserver des informations utiles à un proche en cas d’urgence sans dépendre d’un service distant.
+Application iOS SwiftUI de coffre d’héritage numérique local, chiffré, sans backend, conçue comme un outil testamentaire local pour conserver des informations utiles à un proche en cas d’urgence sans dépendre d’un service distant.
 
 ## Positionnement
 
-Legacy Vault est un coffre personnel **offline-first**. Toutes les données restent sur l’iPhone. Le produit vise un cadre simple : stocker, protéger, consulter localement, puis partager uniquement des informations explicitement non sensibles via un PDF ou un pack d’urgence.
+Legacy Vault est un coffre personnel **offline-first**. Toutes les données restent sur l’iPhone. Le produit vise un cadre simple : stocker, protéger, consulter localement, puis partager via un PDF ou un pack d’urgence en excluant les données sensibles par défaut, avec un opt-in explicite si l’utilisateur souhaite les inclure.
 
 ## Principes non négociables
 
@@ -12,8 +12,8 @@ Legacy Vault est un coffre personnel **offline-first**. Toutes les données rest
 - **offline-first**
 - **stockage local chiffré**
 - **authentification Face ID / Touch ID**
-- **export PDF sans secrets**
-- **Emergency Pack limité aux données non sensibles**
+- **export PDF sans secrets par défaut, avec inclusion sensible explicite si choisie**
+- **Emergency Pack limité aux données non sensibles par défaut, avec inclusion sensible explicite si choisie**
 - **aucune dépendance externe**
 - **iOS 17+**
 - **SwiftUI natif**
@@ -27,8 +27,8 @@ Le MVP permet de :
 - classer les entrées par catégories ;
 - marquer une entrée comme sensible ou non sensible ;
 - verrouiller l’accès avec biométrie ;
-- exporter un PDF d’action sans données sensibles ;
-- générer un Emergency Pack local, partageable et importable, limité aux données non sensibles.
+- exporter un PDF d’action limité aux données non sensibles par défaut, avec un choix explicite pour inclure aussi les données sensibles ;
+- générer un Emergency Pack local, partageable et importable, limité aux données non sensibles par défaut, avec un choix explicite pour inclure aussi les données sensibles.
 
 ## Promesse produit
 
@@ -206,7 +206,7 @@ Version exportable limitée à l’urgence.
 - `exportedAt`
 - `sourceVaultName`
 - `code`
-- `entries` non sensibles uniquement
+- `entries` non sensibles par défaut, avec inclusion sensible explicite si choisie
 
 ## Règles de sécurité
 
@@ -215,9 +215,9 @@ Version exportable limitée à l’urgence.
 - le coffre se verrouille à chaque passage en arrière-plan ;
 - le coffre se verrouille automatiquement après inactivité ;
 - les secrets sont masqués par défaut ;
-- le PDF n’inclut jamais d’entrée sensible ;
+- le PDF n’inclut jamais d’entrée sensible sans opt-in explicite ;
 - la vue urgence est en lecture seule ;
-- le pack d’urgence n’inclut jamais de données sensibles.
+- le pack d’urgence n’inclut jamais de données sensibles sans opt-in explicite.
 
 ### Technique
 

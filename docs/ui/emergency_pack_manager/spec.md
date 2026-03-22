@@ -7,6 +7,7 @@ Let the user prepare, review, and manage a controlled emergency package of infor
 - Understand what belongs in the emergency pack
 - Add or remove items
 - Verify readiness
+- Choose whether sensitive data is included for this pack
 
 ## Core UX requirements
 - Serious tone
@@ -16,13 +17,15 @@ Let the user prepare, review, and manage a controlled emergency package of infor
 ## Main content blocks
 1. Feature explanation
 2. Included items list
-3. Add/remove management controls
-4. Status / readiness summary
+3. Sensitive-data inclusion toggle
+4. Add/remove management controls
+5. Status / readiness summary
 
 ## Actions
 - Add item to emergency pack
 - Remove item
 - Review pack content
+- Choose the sensitive-data scope for this pack
 - Continue to emergency mode or related flow if applicable
 
 ## States
@@ -33,10 +36,12 @@ Let the user prepare, review, and manage a controlled emergency package of infor
 ## Rules
 - Make inclusion criteria explicit
 - Prevent ambiguous destructive actions
+- Default scope excludes sensitive data unless the user explicitly opts in
 
 ## Navigation
 - Linked from dashboard
 - May connect to emergency mode flow
+- When presented as a sheet, expose an explicit close action
 
 ## SwiftUI implementation notes
 - Keep item selection logic out of the view

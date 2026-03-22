@@ -69,7 +69,7 @@ struct EmergencyView: View {
         .navigationTitle("Urgence")
         .sheet(isPresented: $showPackManager) {
             NavigationStack {
-                EmergencyPackView()
+                EmergencyPackView(showsDismissButton: true)
             }
         }
     }

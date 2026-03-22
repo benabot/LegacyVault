@@ -13,7 +13,8 @@ struct HomeView: View {
                 VaultCardView(
                     vaultName: vaultViewModel.vaultName,
                     totalEntriesCount: vaultViewModel.totalEntriesCount,
-                    nonSensitiveEntriesCount: vaultViewModel.nonSensitiveEntriesCount,
+                    shareableEntriesCount: vaultViewModel.shareableEntriesCount,
+                    includesSensitiveEntries: vaultViewModel.shareSensitiveEntriesEnabled,
                     updatedAt: vaultViewModel.vault.metadata.updatedAt
                 )
 
@@ -60,7 +61,7 @@ struct HomeView: View {
                     } label: {
                         shortcutCard(
                             title: "Exporter le PDF",
-                            subtitle: "Sans aucun secret",
+                            subtitle: vaultViewModel.shareSensitiveEntriesEnabled ? "Avec donnees sensibles incluses" : "Sans aucun secret",
                             systemImage: "doc.richtext"
                         )
                     }
@@ -70,7 +71,7 @@ struct HomeView: View {
                     } label: {
                         shortcutCard(
                             title: "Pack d'urgence",
-                            subtitle: "Créer ou importer un pack",
+                            subtitle: vaultViewModel.shareSensitiveEntriesEnabled ? "Pack partageable complet" : "Uniquement les donnees non sensibles",
                             systemImage: "shippingbox"
                         )
                     }
@@ -80,7 +81,9 @@ struct HomeView: View {
 
                 SecurityNoticeView(
                     title: "Tout reste sur votre iPhone",
-                    message: "Le coffre est chiffre localement. Le PDF et le pack d'urgence n'exposent jamais de donnees sensibles."
+                    message: vaultViewModel.shareSensitiveEntriesEnabled
+                        ? "Le coffre est chiffre localement. Les exports peuvent inclure les donnees sensibles si vous avez active ce choix."
+                        : "Le coffre est chiffre localement. Le PDF et le pack d'urgence n'exposent jamais de donnees sensibles."
                 )
             }
             .padding(24)
@@ -91,15 +94,15 @@ struct HomeView: View {
             switch sheet {
             case .newEntry:
                 NavigationStack {
-                    EntryDetailView(entry: nil)
+                    EntryDetailView(entry: nil, showsDismissButton: true)
                 }
             case .pdfExport:
                 NavigationStack {
-                    PDFExportView()
+                    PDFExportView(showsDismissButton: true)
                 }
             case .packManager:
                 NavigationStack {
-                    EmergencyPackView()
+                    EmergencyPackView(showsDismissButton: true)
                 }
             }
         }

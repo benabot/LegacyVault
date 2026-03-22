@@ -6,7 +6,7 @@ Ce document decrit les objets metier qui structurent le coffre local. Il reste v
 
 - les modeles sont `Codable` et sans logique d'infrastructure ;
 - les donnees sensibles restent dans le coffre local chiffre ;
-- les exports publics ne contiennent jamais de contenu sensible ;
+- les exports publics ne contiennent jamais de contenu sensible par defaut ;
 - le schema est versionne explicitement.
 
 ## Entites
@@ -43,11 +43,13 @@ Champs attendus :
 
 - `biometricsEnabled`
 - `autoLockSeconds`
+- `shareSensitiveEntries`
 
 Regles :
 
 - la biometrie est activee par defaut ;
 - le delai d'auto-lock doit rester borne a des valeurs simples et explicites.
+- `shareSensitiveEntries` reste desactive par defaut et definit le comportement par defaut des exports PDF et du pack d'urgence.
 
 ### `VaultMetadata`
 
@@ -95,7 +97,8 @@ Champs attendus :
 
 Regles :
 
-- seules les entrees non sensibles peuvent y figurer ;
+- seules les entrees non sensibles peuvent y figurer par defaut ;
+- les entrees sensibles ne peuvent etre incluses que si l'utilisateur l'a explicitement autorise pour l'export concerne ;
 - le pack reste local et partageable par fichier ;
 - le code sert d'identifiant d'usage et ne doit pas contenir de secret.
 

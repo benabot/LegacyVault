@@ -38,6 +38,7 @@ Show one vault entry in detail while giving the user explicit control over the v
 ## Navigation
 - Back to secure entries list
 - Optional route to edit flow
+- When opened modally for creation, expose an explicit close action
 
 ## SwiftUI implementation notes
 - Visibility state may live in ViewModel or local screen state depending on persistence needs

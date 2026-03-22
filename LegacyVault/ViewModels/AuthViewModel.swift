@@ -18,6 +18,14 @@ final class AuthViewModel: ObservableObject {
         return context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
     }
 
+    var isRunningInSimulator: Bool {
+        #if targetEnvironment(simulator)
+        true
+        #else
+        false
+        #endif
+    }
+
     func configureAutoLock(seconds: Int) {
         autoLockSeconds = seconds
         restartAutoLockTimer()
@@ -28,7 +36,14 @@ final class AuthViewModel: ObservableObject {
     }
 
     func unlockWithCode() async {
+        #if targetEnvironment(simulator)
+        authErrorMessage = nil
+        isUnlocked = true
+        registerInteraction()
+        restartAutoLockTimer()
+        #else
         await unlock(using: .deviceOwnerAuthentication, reason: "Deverrouiller votre coffre Legacy Vault")
+        #endif
     }
 
     func lock() {

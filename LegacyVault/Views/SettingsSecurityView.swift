@@ -6,6 +6,7 @@ struct SettingsSecurityView: View {
 
     @State private var biometricsEnabled = true
     @State private var autoLockSeconds = 60
+    @State private var shareSensitiveEntries = false
 
     private let autoLockOptions: [Int] = [0, 60, 300]
 
@@ -51,6 +52,19 @@ struct SettingsSecurityView: View {
 
                 LegacyCard {
                     VStack(alignment: .leading, spacing: 14) {
+                        Text("Partage testamentaire")
+                            .font(.headline)
+
+                        Toggle("Partager aussi les donnees sensibles", isOn: $shareSensitiveEntries)
+
+                        Text("Desactive par defaut. Ce reglage definit le comportement par defaut des exports PDF et du pack d'urgence.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                LegacyCard {
+                    VStack(alignment: .leading, spacing: 14) {
                         Text("Donnees & assistance")
                             .font(.headline)
 
@@ -61,7 +75,7 @@ struct SettingsSecurityView: View {
                         }
 
                         NavigationLink {
-                            SecurityInfoView()
+                            SecurityInfoView(includesSensitiveEntries: shareSensitiveEntries)
                         } label: {
                             settingsRow(title: "Aide & securite", systemImage: "questionmark.circle")
                         }
@@ -86,8 +100,12 @@ struct SettingsSecurityView: View {
         .onAppear {
             biometricsEnabled = vaultViewModel.vault.settings.biometricsEnabled
             autoLockSeconds = vaultViewModel.vault.settings.autoLockSeconds
+            shareSensitiveEntries = vaultViewModel.vault.settings.shareSensitiveEntries
         }
         .onChange(of: biometricsEnabled) { _, _ in
+            persistSettings()
+        }
+        .onChange(of: shareSensitiveEntries) { _, _ in
             persistSettings()
         }
     }
@@ -95,7 +113,8 @@ struct SettingsSecurityView: View {
     private func persistSettings() {
         let settings = VaultSettings(
             biometricsEnabled: biometricsEnabled,
-            autoLockSeconds: autoLockSeconds
+            autoLockSeconds: autoLockSeconds,
+            shareSensitiveEntries: shareSensitiveEntries
         )
         vaultViewModel.updateSettings(settings)
         authViewModel.configureAutoLock(seconds: autoLockSeconds)
@@ -134,6 +153,8 @@ struct SettingsSecurityView: View {
 }
 
 private struct SecurityInfoView: View {
+    let includesSensitiveEntries: Bool
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -148,7 +169,7 @@ private struct SecurityInfoView: View {
                 )
                 SecurityNoticeView(
                     title: "Export controle",
-                    message: "Le PDF et le pack d'urgence excluent les informations sensibles."
+                    message: includesSensitiveEntries ? "Le PDF et le pack d'urgence peuvent inclure des informations sensibles si cette option est activee." : "Le PDF et le pack d'urgence excluent les informations sensibles."
                 )
             }
             .padding(24)

@@ -3,8 +3,8 @@
 ## Cadre
 
 - Source de verite: `AGENTS.md`, `README.md`, `docs/DESIGN.md`, `docs/ui/*`
-- Contraintes non negotiables: offline-first, zero backend, stockage local chiffre, biometrie, aucun secret dans le PDF ni dans le pack d'urgence, aucune dependance externe
-- Etat actuel: documentation lue, socle Swift reconstruit, splash ajoutee, onboarding clarifie, logo ajoute, depot Git initialise, branche `dev` active, build et tests unitaires passes sur simulateur
+- Contraintes non negotiables: offline-first, zero backend, stockage local chiffre, biometrie, aucun secret dans le PDF ni dans le pack d'urgence sans opt-in explicite, aucune dependance externe
+- Etat actuel: documentation lue, socle Swift reconstruit, splash ajoutee et allongee, onboarding clarifie avec cadrage testamentaire et choix de partage des donnees sensibles, verrouillage adapte au simulateur sans code iPhone, logo ajoute, depot Git initialise, branche `dev` active, build et tests unitaires passes sur simulateur
 - Reste a confirmer: lancement interactif dans Xcode, verification manuelle des ecrans, authentification sur simulateur, finition UX du MVP
 
 ## Legende
@@ -61,7 +61,16 @@
 
 - [x] Ajouter une splash page d'ouverture avant le flux principal
 - [x] Ajouter une description explicite de l'utilite de l'app sur la premiere page
+- [x] Preciser sur l'onboarding que l'app sert de coffre testamentaire local
+- [x] Permettre le choix explicite d'inclure ou non les donnees sensibles dans les partages
 - [x] Ajouter un logo reutilisable pour la splash, l'onboarding et l'ecran de verrouillage
+- [x] Rendre le chemin de deverrouillage explicite sur l'ecran de lock
+- [x] Rendre la splash suffisamment longue pour laisser lire le positionnement de l'app
+- [x] Garder l'onboarding visible jusqu'a validation explicite avant l'ecran de lock
+- [x] Renommer l'action principale de lock pour indiquer clairement le deverrouillage
+- [x] Prevoir un chemin de test sur simulateur sans code iPhone
+- [x] Ajouter des actions explicites pour fermer les ecrans ouverts en feuille
+- [x] Ajouter et brancher une icone d'app coherente avec le logo LegacyVault
 - [x] Implementer `OnboardingView` selon `docs/ui/onboarding_privacy_first/spec.md`
 - [x] Implementer `LockScreenView` selon `docs/ui/secure_lock_screen/spec.md`
 - [x] Implementer `HomeView` selon `docs/ui/home_dashboard/spec.md`
@@ -79,8 +88,8 @@
 - [x] Ajouter la recherche locale et le filtre par categorie
 - [x] Masquer les contenus sensibles par defaut dans la liste et le detail
 - [x] Ajouter l'action explicite de revelation des donnees sensibles
-- [x] Exporter un PDF strictement limite aux entrees non sensibles
-- [x] Generer, partager et importer un pack d'urgence `.lvp` limite aux entrees non sensibles
+- [x] Exporter un PDF limite aux entrees non sensibles par defaut, avec opt-in explicite pour inclure des donnees sensibles
+- [x] Generer, partager et importer un pack d'urgence `.lvp` limite aux entrees non sensibles par defaut, avec opt-in explicite pour inclure des donnees sensibles
 - [x] Afficher le mode urgence en lecture seule uniquement
 - [x] Ajouter les reglages de securite critiques: biometrie, delai d'auto-lock, sauvegardes de preferences locales
 
@@ -90,15 +99,20 @@
 - [ ] Verifier la creation initiale du coffre
 - [ ] Verifier le deverrouillage reussi et refuse
 - [ ] Verifier le comportement biometrie indisponible
-- [ ] Verifier le deblocage sur simulateur iPhone 16e 26.1 avec Face ID enrole ou code configure
+- [ ] Verifier le deblocage sur simulateur iPhone 16e 26.1 avec Face ID enrole ou bouton de test simulateur
+- [ ] Verifier la fermeture explicite des feuilles modales et le retour dans les piles de navigation
 - [ ] Verifier que la splash reste assez longtemps pour lire le nom et le propos de l'app
 - [ ] Verifier que l'onboarding explique clairement quoi faire apres creation du coffre
+- [ ] Verifier que l'onboarding reste visible apres creation du coffre jusqu'au clic de continuation
+- [ ] Verifier que le choix d'inclure les donnees sensibles est bien applique aux exports et au pack d'urgence
+- [ ] Verifier que l'ecran de verrouillage explique clairement comment deverrouiller
+- [ ] Verifier que le bouton principal du lock dit clairement qu'il deverrouille le coffre
 - [ ] Verifier le verrouillage au passage en background
 - [ ] Verifier l'auto-lock apres inactivite
 - [ ] Verifier la persistance apres fermeture complete et relance
 - [ ] Verifier qu'aucune donnee sensible n'apparait dans la liste
-- [ ] Verifier qu'aucune donnee sensible n'apparait dans le PDF
-- [ ] Verifier qu'aucune donnee sensible n'apparait dans le pack d'urgence ou la vue urgence
+- [ ] Verifier qu'aucune donnee sensible n'apparait dans le PDF lorsque l'opt-in est desactive
+- [ ] Verifier qu'aucune donnee sensible n'apparait dans le pack d'urgence ou la vue urgence lorsque l'opt-in est desactive
 - [ ] Verifier les cas de fichier corrompu et de pack incompatible
 
 ## Phase 8 - Finition MVP (`Ensuite`)

@@ -19,7 +19,7 @@ final class VaultRepository: ObservableObject {
         (try? store.exists()) ?? false
     }
 
-    func createVault(name: String, biometricsEnabled: Bool) throws {
+    func createVault(name: String, biometricsEnabled: Bool, shareSensitiveEntries: Bool = false) throws {
         let now = Date()
         vault = Vault(
             metadata: VaultMetadata(
@@ -30,7 +30,8 @@ final class VaultRepository: ObservableObject {
             ),
             settings: VaultSettings(
                 biometricsEnabled: biometricsEnabled,
-                autoLockSeconds: 60
+                autoLockSeconds: 60,
+                shareSensitiveEntries: shareSensitiveEntries
             ),
             entries: []
         )
@@ -81,6 +82,10 @@ final class VaultRepository: ObservableObject {
 
     func nonSensitiveEntries() -> [VaultEntry] {
         entries.filter { !$0.isSensitive }
+    }
+
+    func shareableEntries(includeSensitiveEntries: Bool) -> [VaultEntry] {
+        includeSensitiveEntries ? entries : nonSensitiveEntries()
     }
 
     func filteredEntries(searchText: String, category: EntryCategory?) -> [VaultEntry] {

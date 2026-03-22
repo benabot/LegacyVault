@@ -144,6 +144,19 @@ struct LegacySectionHeader: View {
     }
 }
 
+struct LegacyDismissButton: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button {
+            dismiss()
+        } label: {
+            Label("Fermer", systemImage: "xmark")
+        }
+        .font(.subheadline.weight(.semibold))
+    }
+}
+
 struct CategoryChip: View {
     let title: String
     var selected: Bool
@@ -168,12 +181,13 @@ struct CategoryChip: View {
 struct VaultCardView: View {
     let vaultName: String
     let totalEntriesCount: Int
-    let nonSensitiveEntriesCount: Int
+    let shareableEntriesCount: Int
+    let includesSensitiveEntries: Bool
     let updatedAt: Date
 
     private var ratio: Double {
         guard totalEntriesCount > 0 else { return 0 }
-        return Double(nonSensitiveEntriesCount) / Double(totalEntriesCount)
+        return Double(shareableEntriesCount) / Double(totalEntriesCount)
     }
 
     var body: some View {
@@ -201,7 +215,7 @@ struct VaultCardView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("\(nonSensitiveEntriesCount)/\(totalEntriesCount)")
+                        Text("\(shareableEntriesCount)/\(totalEntriesCount)")
                             .font(.title.weight(.bold))
                             .foregroundStyle(.primary)
                         Spacer()
@@ -212,6 +226,10 @@ struct VaultCardView: View {
 
                     ProgressView(value: ratio)
                         .tint(.indigo)
+
+                    Text(includesSensitiveEntries ? "Le partage peut inclure les donnees sensibles." : "Le partage exclut les donnees sensibles.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
         }

@@ -14,12 +14,23 @@ struct LockScreenView: View {
                 LegacyLogoView(size: 96, showsWordmark: false)
 
                 VStack(spacing: 8) {
-                    Text("Coffre Verrouille")
+                    Text("Coffre verrouille")
                         .font(.largeTitle.bold())
                         .multilineTextAlignment(.center)
-                    Text("Votre securite est notre priorite")
+                    Text("Touchez Face ID ou le code de l'iPhone pour ouvrir votre coffre.")
                         .font(.body)
                         .foregroundStyle(.secondary)
+                }
+
+                LegacyCard {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Comment l'ouvrir")
+                            .font(.headline)
+                        Text(authViewModel.isRunningInSimulator ? "Sur simulateur, utilisez le bouton de test ci-dessous. Aucun code iPhone n'est requis." : "Sur un iPhone reel, utilisez Face ID ou le code de l'appareil.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 if authViewModel.isAuthenticating {
@@ -36,28 +47,35 @@ struct LockScreenView: View {
                 }
 
                 VStack(spacing: 12) {
-                    Button {
-                        Task { await authViewModel.unlockWithBiometrics() }
-                    } label: {
-                        Label("Deverrouiller avec Face ID", systemImage: "faceid")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
+                    if vaultViewModel.vault.settings.biometricsEnabled && authViewModel.biometricsAvailable {
+                        Button {
+                            Task { await authViewModel.unlockWithBiometrics() }
+                        } label: {
+                            Label("Deverrouiller avec Face ID", systemImage: "faceid")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(.indigo)
+                        .disabled(authViewModel.isAuthenticating)
+                    } else {
+                        SecurityNoticeView(
+                            title: "Face ID indisponible ici",
+                            message: "Le bouton principal est le code de l'iPhone. Si vous voulez tester Face ID, activez-le d'abord dans le simulateur ou utilisez un appareil reel."
+                        )
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.indigo)
-                    .disabled(!vaultViewModel.vault.settings.biometricsEnabled || !authViewModel.biometricsAvailable || authViewModel.isAuthenticating)
-                    .opacity(vaultViewModel.vault.settings.biometricsEnabled && authViewModel.biometricsAvailable ? 1 : 0.45)
 
                     Button {
                         Task { await authViewModel.unlockWithCode() }
                     } label: {
-                        Text("Utiliser le code")
+                        Text(authViewModel.isRunningInSimulator ? "Deverrouiller en mode simulateur" : "Deverrouiller avec le code de l'iPhone")
                             .font(.headline)
+                            .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedProminent)
                     .tint(.indigo)
                     .disabled(authViewModel.isAuthenticating)
                 }
@@ -69,23 +87,12 @@ struct LockScreenView: View {
                     .tracking(1.2)
                     .padding(.top, 14)
 
-                LegacyCard {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Comment vous connecter")
-                            .font(.headline)
-                        Text("Touchez Face ID si l'option est disponible. Sinon, touchez Utiliser le code puis saisissez le code de l'iPhone.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
                 if !authViewModel.biometricsAvailable {
-                    SecurityNoticeView(
-                        title: "Test sur simulateur",
-                        message: "Pour valider l'authentification, configure le code du simulateur ou active Face ID dans Features > Face ID > Enrolled. Sur iPhone reel, utilise Face ID ou le code de l'appareil."
-                    )
-                    .padding(.top, 8)
+                    Text(authViewModel.isRunningInSimulator ? "Le bouton de test ouvre directement le coffre sur simulateur." : "Test sur simulateur: configure l'authentification dans le simulateur, puis utilise le bouton de code de l'iPhone.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 8)
                 }
 
                 Spacer()

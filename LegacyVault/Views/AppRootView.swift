@@ -3,11 +3,12 @@ import SwiftUI
 struct AppRootView: View {
     @EnvironmentObject private var authViewModel: AuthViewModel
     @EnvironmentObject private var vaultViewModel: VaultViewModel
+    @AppStorage("legacyVault.hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some View {
         Group {
-            if !vaultViewModel.vaultExists() {
-                OnboardingView()
+            if !vaultViewModel.vaultExists() || !hasCompletedOnboarding {
+                OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
             } else if authViewModel.isUnlocked {
                 MainTabView()
             } else {

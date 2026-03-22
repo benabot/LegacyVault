@@ -6,6 +6,16 @@ struct EmergencyPackView: View {
     @State private var shareItem: ShareableFile?
     @State private var isImporterPresented = false
     @State private var exportError: String?
+    @State private var includeSensitiveEntries = false
+    let showsDismissButton: Bool
+
+    init(showsDismissButton: Bool = false) {
+        self.showsDismissButton = showsDismissButton
+    }
+
+    private var exportEntries: [VaultEntry] {
+        vaultViewModel.shareableEntries(includeSensitiveEntries: includeSensitiveEntries)
+    }
 
     var body: some View {
         ScrollView {
@@ -16,7 +26,21 @@ struct EmergencyPackView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Pack d'urgence")
                             .font(.title2.bold())
-                        Text("Compilez ou importez un pack chiffre contenant uniquement les donnees non sensibles.")
+                        Text("Compilez ou importez un pack chiffré. Vous choisissez ici si le pack inclut aussi les donnees sensibles.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                LegacyCard {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Choix du contenu")
+                            .font(.headline)
+
+                        Toggle("Inclure les donnees sensibles dans ce pack", isOn: $includeSensitiveEntries)
+                            .font(.body.weight(.medium))
+
+                        Text("Le reglage global proposé par défaut est \(vaultViewModel.shareSensitiveEntriesEnabled ? "activé" : "désactivé"), mais vous pouvez le changer pour ce pack uniquement.")
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -26,11 +50,11 @@ struct EmergencyPackView: View {
                         Text("Contenu actuel")
                             .font(.headline)
 
-                        if vaultViewModel.nonSensitiveEntries.isEmpty {
-                            Text("Aucune entree non sensible a inclure pour le moment.")
+                        if exportEntries.isEmpty {
+                            Text(includeSensitiveEntries ? "Aucune entree a inclure pour le moment." : "Aucune entree non sensible a inclure pour le moment.")
                                 .foregroundStyle(.secondary)
                         } else {
-                            ForEach(vaultViewModel.nonSensitiveEntries) { entry in
+                            ForEach(exportEntries) { entry in
                                 HStack {
                                     Image(systemName: entry.category.symbolName)
                                         .foregroundStyle(.indigo)
@@ -49,8 +73,8 @@ struct EmergencyPackView: View {
                 }
 
                 SecurityNoticeView(
-                    title: "Securite de bout en bout",
-                    message: "Les donnees sensibles sont exclues du pack d'urgence. Le fichier peut etre partage puis reimporte localement."
+                    title: includeSensitiveEntries ? "Partage controle" : "Securite de bout en bout",
+                    message: includeSensitiveEntries ? "Le pack d'urgence inclut des donnees sensibles. Partagez-le uniquement avec une personne de confiance." : "Les donnees sensibles sont exclues du pack d'urgence. Le fichier peut etre partage puis reimporte localement."
                 )
 
                 if let exportError {
@@ -69,6 +93,7 @@ struct EmergencyPackView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.indigo)
+                    .disabled(exportEntries.isEmpty)
 
                     Button {
                         isImporterPresented = true
@@ -106,6 +131,14 @@ struct EmergencyPackView: View {
         }
         .background(LegacyBackgroundView())
         .navigationTitle("Pack d'urgence")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if showsDismissButton {
+                ToolbarItem(placement: .topBarLeading) {
+                    LegacyDismissButton()
+                }
+            }
+        }
         .sheet(item: $shareItem) { item in
             ShareSheet(items: [item.url])
         }
@@ -122,11 +155,14 @@ struct EmergencyPackView: View {
                 exportError = error.localizedDescription
             }
         }
+        .onAppear {
+            includeSensitiveEntries = vaultViewModel.shareSensitiveEntriesEnabled
+        }
     }
 
     private func generatePack() {
         exportError = nil
-        guard let url = vaultViewModel.exportEmergencyPack() else {
+        guard let url = vaultViewModel.exportEmergencyPack(includeSensitiveEntries: includeSensitiveEntries) else {
             exportError = vaultViewModel.errorMessage
             return
         }

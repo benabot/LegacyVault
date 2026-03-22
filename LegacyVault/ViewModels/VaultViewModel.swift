@@ -40,6 +40,22 @@ final class VaultViewModel: ObservableObject {
         repository.nonSensitiveEntries()
     }
 
+    var shareableEntries: [VaultEntry] {
+        repository.shareableEntries(includeSensitiveEntries: vault.settings.shareSensitiveEntries)
+    }
+
+    var shareableEntriesCount: Int {
+        shareableEntries.count
+    }
+
+    func shareableEntries(includeSensitiveEntries: Bool) -> [VaultEntry] {
+        repository.shareableEntries(includeSensitiveEntries: includeSensitiveEntries)
+    }
+
+    func shareableEntriesCount(includeSensitiveEntries: Bool) -> Int {
+        shareableEntries(includeSensitiveEntries: includeSensitiveEntries).count
+    }
+
     var totalEntriesCount: Int {
         vault.entries.count
     }
@@ -50,6 +66,10 @@ final class VaultViewModel: ObservableObject {
 
     var sensitiveEntriesCount: Int {
         max(totalEntriesCount - nonSensitiveEntriesCount, 0)
+    }
+
+    var shareSensitiveEntriesEnabled: Bool {
+        vault.settings.shareSensitiveEntries
     }
 
     func vaultExists() -> Bool {
@@ -65,9 +85,13 @@ final class VaultViewModel: ObservableObject {
         }
     }
 
-    func createVault(name: String, biometricsEnabled: Bool) {
+    func createVault(name: String, biometricsEnabled: Bool, shareSensitiveEntries: Bool = false) {
         do {
-            try repository.createVault(name: name, biometricsEnabled: biometricsEnabled)
+            try repository.createVault(
+                name: name,
+                biometricsEnabled: biometricsEnabled,
+                shareSensitiveEntries: shareSensitiveEntries
+            )
             refreshVault()
         } catch {
             errorMessage = error.localizedDescription
@@ -114,11 +138,13 @@ final class VaultViewModel: ObservableObject {
         repository.entry(with: id)
     }
 
-    func exportPDF() -> URL? {
+    func exportPDF(includeSensitiveEntries: Bool? = nil) -> URL? {
         do {
+            let shouldIncludeSensitiveEntries = includeSensitiveEntries ?? vault.settings.shareSensitiveEntries
             return try pdfExportService.exportPlanPDF(
                 vaultName: vault.metadata.vaultName,
-                entries: repository.entries
+                entries: repository.entries,
+                includeSensitiveEntries: shouldIncludeSensitiveEntries
             )
         } catch {
             errorMessage = error.localizedDescription
@@ -126,9 +152,13 @@ final class VaultViewModel: ObservableObject {
         }
     }
 
-    func exportEmergencyPack() -> URL? {
+    func exportEmergencyPack(includeSensitiveEntries: Bool? = nil) -> URL? {
         do {
-            return try emergencyPackService.exportPack(vault: vault)
+            let shouldIncludeSensitiveEntries = includeSensitiveEntries ?? vault.settings.shareSensitiveEntries
+            return try emergencyPackService.exportPack(
+                vault: vault,
+                includeSensitiveEntries: shouldIncludeSensitiveEntries
+            )
         } catch {
             errorMessage = error.localizedDescription
             return nil
