@@ -15,7 +15,7 @@ struct AppLaunchView: View {
         }
         .task {
             guard showingSplash else { return }
-            try? await Task.sleep(for: .seconds(1.15))
+            try? await Task.sleep(for: .seconds(2.2))
             withAnimation(.easeInOut(duration: 0.35)) {
                 showingSplash = false
             }

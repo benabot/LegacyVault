@@ -29,6 +29,69 @@ struct LegacyBackgroundView: View {
     }
 }
 
+struct LegacyLogoView: View {
+    var size: CGFloat = 112
+    var showsWordmark: Bool = false
+
+    private var cornerRadius: CGFloat {
+        size * 0.28
+    }
+
+    var body: some View {
+        VStack(spacing: showsWordmark ? 14 : 0) {
+            ZStack {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(.white)
+                    .shadow(color: .black.opacity(0.08), radius: 18, x: 0, y: 10)
+
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color.indigo.opacity(0.18),
+                                Color.blue.opacity(0.12)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+
+                Circle()
+                    .strokeBorder(Color.indigo.opacity(0.16), lineWidth: max(size * 0.06, 4))
+                    .frame(width: size * 0.58, height: size * 0.58)
+
+                Image(systemName: "shield.fill")
+                    .font(.system(size: size * 0.36, weight: .bold))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [.indigo, .blue],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+
+                Circle()
+                    .fill(.white)
+                    .frame(width: size * 0.11, height: size * 0.11)
+                    .offset(y: size * 0.13)
+            }
+            .frame(width: size, height: size)
+
+            if showsWordmark {
+                VStack(spacing: 4) {
+                    Text("Legacy Vault")
+                        .font(.title2.weight(.bold))
+                    Text("Coffre local chiffre")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .tracking(0.8)
+                }
+                .multilineTextAlignment(.center)
+            }
+        }
+    }
+}
+
 struct LegacyCard<Content: View>: View {
     let content: Content
 

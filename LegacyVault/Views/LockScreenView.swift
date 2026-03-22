@@ -11,12 +11,7 @@ struct LockScreenView: View {
             VStack(spacing: 18) {
                 Spacer()
 
-                Image(systemName: "shield.fill")
-                    .font(.system(size: 34, weight: .bold))
-                    .foregroundStyle(.indigo)
-                    .padding(22)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .shadow(color: .black.opacity(0.08), radius: 16, x: 0, y: 8)
+                LegacyLogoView(size: 96, showsWordmark: false)
 
                 VStack(spacing: 8) {
                     Text("Coffre Verrouille")
@@ -73,6 +68,17 @@ struct LockScreenView: View {
                     .foregroundStyle(.secondary)
                     .tracking(1.2)
                     .padding(.top, 14)
+
+                LegacyCard {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Comment vous connecter")
+                            .font(.headline)
+                        Text("Touchez Face ID si l'option est disponible. Sinon, touchez Utiliser le code puis saisissez le code de l'iPhone.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
 
                 if !authViewModel.biometricsAvailable {
                     SecurityNoticeView(

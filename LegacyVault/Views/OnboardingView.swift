@@ -15,12 +15,7 @@ struct OnboardingView: View {
                 VStack(spacing: 22) {
                     Spacer(minLength: 12)
 
-                    Image(systemName: "shield.fill")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.indigo)
-                        .padding(22)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .shadow(color: .black.opacity(0.08), radius: 16, x: 0, y: 8)
+                    LegacyLogoView(size: 96, showsWordmark: false)
 
                     VStack(spacing: 10) {
                         Text("Preparez un coffre local pour vos informations essentielles")
@@ -43,6 +38,31 @@ struct OnboardingView: View {
                                 .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    LegacyCard {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("Comment vous connecter ensuite")
+                                .font(.headline)
+
+                            onboardingStep(
+                                number: "1",
+                                title: "Creer le coffre",
+                                message: "Touchez Continuer pour initialiser votre coffre local et choisir si Face ID est active."
+                            )
+
+                            onboardingStep(
+                                number: "2",
+                                title: "Deverrouiller l'app",
+                                message: "Sur l'ecran suivant, utilisez Face ID si disponible ou le code de l'iPhone."
+                            )
+
+                            onboardingStep(
+                                number: "3",
+                                title: "Revenir quand vous voulez",
+                                message: "Le coffre se reverrouille automatiquement apres inactivite ou quand l'app passe en arriere-plan."
+                            )
+                        }
                     }
 
                     LegacyCard {
@@ -83,13 +103,18 @@ struct OnboardingView: View {
                             authViewModel.configureAutoLock(seconds: 60)
                         }
                     } label: {
-                        Text("Continuer")
+                        Text("Creer le coffre et continuer")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.indigo)
                     .controlSize(.large)
+
+                    Text("Vous arriverez ensuite sur l'ecran de verrouillage pour vous connecter avec Face ID ou le code de l'iPhone.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
 
                     Button("En savoir plus") {
                         showLearnMore = true
@@ -133,6 +158,25 @@ struct OnboardingView: View {
                 .foregroundStyle(.indigo)
                 .frame(width: 34, height: 34)
                 .background(Color.indigo.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.headline)
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func onboardingStep(number: String, title: String, message: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(number)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.indigo)
+                .frame(width: 28, height: 28)
+                .background(Color.indigo.opacity(0.12), in: Circle())
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
