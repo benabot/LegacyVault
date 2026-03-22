@@ -1,0 +1,134 @@
+import SwiftUI
+
+struct OnboardingView: View {
+    @EnvironmentObject private var vaultViewModel: VaultViewModel
+    @EnvironmentObject private var authViewModel: AuthViewModel
+
+    @State private var biometricsEnabled = true
+    @State private var showLearnMore = false
+
+    var body: some View {
+        ZStack {
+            LegacyBackgroundView()
+
+            ScrollView {
+                VStack(spacing: 22) {
+                    Spacer(minLength: 12)
+
+                    Image(systemName: "shield.fill")
+                        .font(.system(size: 34, weight: .bold))
+                        .foregroundStyle(.indigo)
+                        .padding(22)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .shadow(color: .black.opacity(0.08), radius: 16, x: 0, y: 8)
+
+                    VStack(spacing: 10) {
+                        Text("Tout reste sur votre iPhone")
+                            .font(.largeTitle.bold())
+                            .multilineTextAlignment(.center)
+
+                        Text("Vos donnees sensibles sont chiffrees et ne quittent jamais cet appareil.")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+
+                    LegacyCard {
+                        VStack(alignment: .leading, spacing: 14) {
+                            onboardingBullet(
+                                systemImage: "lock.fill",
+                                title: "Chiffrement de bout en bout",
+                                message: "Seul vous possedez la cle de dechiffrement. Ni nous, ni l'app n'y avons acces."
+                            )
+
+                            onboardingBullet(
+                                systemImage: "faceid",
+                                title: "Securite biometrique",
+                                message: "Utilisez Face ID pour un acces instantane et hautement securise."
+                            )
+
+                            onboardingBullet(
+                                systemImage: "externaldrive.badge.checkmark",
+                                title: "Zero cloud par defaut",
+                                message: "Vos fichiers restent stockes localement dans l'enclave securisee de votre iPhone."
+                            )
+                        }
+                    }
+
+                    LegacyCard {
+                        Toggle("Activer Face ID / Touch ID", isOn: $biometricsEnabled)
+                            .font(.headline)
+                    }
+
+                    Text("En continuant, vous acceptez les conditions d'utilisation et notre politique de confidentialite stricte.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+
+                    Button {
+                        vaultViewModel.createVault(name: "Legacy Vault", biometricsEnabled: biometricsEnabled)
+                        if biometricsEnabled {
+                            authViewModel.configureAutoLock(seconds: 60)
+                        }
+                    } label: {
+                        Text("Continuer")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.indigo)
+                    .controlSize(.large)
+
+                    Button("En savoir plus") {
+                        showLearnMore = true
+                    }
+                    .font(.headline)
+                    .tint(.indigo)
+
+                    Spacer(minLength: 24)
+                }
+                .padding(24)
+            }
+        }
+        .sheet(isPresented: $showLearnMore) {
+            NavigationStack {
+                ScrollView {
+                    LegacyCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Pourquoi ce coffre est local")
+                                .font(.title3.bold())
+                            Text("Legacy Vault garde tout sur votre appareil. Les donnees ne sont pas synchronisees et ne sont pas envoyees vers un serveur dans le MVP.")
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                            Text("Le but est de proteger des informations utiles sans exposer de secrets inutiles.")
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(24)
+                }
+                .navigationTitle("En savoir plus")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func onboardingBullet(systemImage: String, title: String, message: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.headline)
+                .foregroundStyle(.indigo)
+                .frame(width: 34, height: 34)
+                .background(Color.indigo.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.headline)
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
